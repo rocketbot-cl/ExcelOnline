@@ -1,28 +1,99 @@
 from http import client
 from re import A
+import math
 import requests
+
+
+DEFAULT_CONNECT_TIMEOUT = 30
+DEFAULT_READ_TIMEOUT = 300
+GET_READ_TIMEOUT = 60
+
+def request(method, url, timeout=None, **kwargs):
+    if timeout in (None, ""):
+        timeout = (DEFAULT_CONNECT_TIMEOUT,
+                   GET_READ_TIMEOUT if method.upper() == "GET" else DEFAULT_READ_TIMEOUT)
+    else:
+        message = "El timeout debe ser un número finito mayor que 0 segundos."
+        try:
+            values = timeout if isinstance(timeout, (tuple, list)) else (timeout, timeout)
+            if len(values) != 2:
+                raise ValueError
+            timeout = tuple(float(value) for value in values)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(message)
+        if not all(math.isfinite(value) and value > 0 for value in timeout):
+            raise ValueError(message)
+
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"Server did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as error:
+        raise Exception(f"Connection error: {error}")
 import os
 import msal
 
 import json
 import webbrowser
+
+MSAL_RESERVED_SCOPES = frozenset(('openid', 'profile', 'offline_access'))
+DEFAULT_SCOPES = ['User.Read', 'Files.ReadWrite.All']
+
+
+def sanitize_scopes(scopes):
+    """Return a list of user scopes without the ones reserved by MSAL.
+
+    MSAL adds openid, profile and offline_access by itself. If any of them is
+    passed as a user-provided scope it raises:
+    "API does not accept ... value as user-provided scopes".
+    """
+    if not scopes:
+        return []
+    if isinstance(scopes, str):
+        scopes = scopes.replace(',', ' ').split()
+    elif not isinstance(scopes, (list, tuple, set, frozenset)):
+        scopes = [scopes]
+
+    clean_scopes = []
+    for scope in scopes:
+        if scope is None:
+            continue
+        scope = str(scope).strip()
+        if (scope and scope.lower() not in MSAL_RESERVED_SCOPES
+                and scope not in clean_scopes):
+            clean_scopes.append(scope)
+    return clean_scopes
+
+
 class ExcelOnlineService:
     
-    def __init__(self, *, client_id, client_secret, tenant, redirect_uri= None, path_user=None, path_credentials):
+    def __init__(self, *, client_id, client_secret, tenant, redirect_uri=None,
+                 path_user=None, path_credentials, timeout_opcional=None):
         self.client_id = client_id
         self.client_secret = client_secret
         self.tenant = tenant
         self.authority_url = f'https://login.microsoftonline.com/{self.tenant}/' # https://learn.microsoft.com/en-us/azure/active-directory/develop/msal-client-application-configuration 
                                                                          # I leave this here just in case is needed a Single Tenant configuration at some moment
-        self.scopes = ['User.Read', 'Files.ReadWrite.All']
+        self.scopes = list(DEFAULT_SCOPES)
         self.access_token = None
         self.refresh_token = None
         self.path_user = path_user
         self.path_credentials = path_credentials
+        self.timeout_opcional = timeout_opcional
         self.base_url = 'https://graph.microsoft.com/v1.0/'
         
         # Deprecated parameters
         self.redirect_uri = redirect_uri
+
+    def _request(self, method, url, **kwargs):
+        return request(method, url, timeout=self.timeout_opcional, **kwargs)
+
+    def _get_msal_scopes(self):
+        """Scopes that can be safely handed over to MSAL."""
+        clean_scopes = sanitize_scopes(self.scopes)
+        return clean_scopes or list(DEFAULT_SCOPES)
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------
     def get_token(self, auth_code, grant_type):
@@ -42,7 +113,7 @@ class ExcelOnlineService:
 
         url, params = self.build_request(auth_code, grant_type)
         try:
-            response = requests.post(url, data=params)
+            response = self._request('POST', url, data=params)
             print('---------')
             
             json_response = json.loads(response.text)
@@ -113,7 +184,7 @@ class ExcelOnlineService:
             client_credential=self.client_secret,
             authority=self.authority_url
             )
-            authorization_request_url = client_instance.get_authorization_request_url(self.scopes)
+            authorization_request_url = client_instance.get_authorization_request_url(self._get_msal_scopes())
            
             webbrowser.open(authorization_request_url, new=True)
             
@@ -152,7 +223,7 @@ class ExcelOnlineService:
         try:           
             access_token = client_instance.acquire_token_by_authorization_code(
                 code = auth_code,
-                scopes = self.scopes
+                scopes = self._get_msal_scopes()
             )
             if not access_token:
                 raise Exception(
@@ -196,7 +267,7 @@ class ExcelOnlineService:
             )
             access_token = client_instance.acquire_token_by_refresh_token(
                 refresh_token = refresh_token,
-                scopes = self.scopes
+                scopes = self._get_msal_scopes()
             )
             if not access_token:
                 raise Exception(
@@ -248,10 +319,10 @@ class ExcelOnlineService:
         }
 
         url = self.base_url + f"drives?$select=driveType,id,owner,name,description"
-        response = requests.get(url, headers=headers)
+        response = self._request('GET', url, headers=headers)
         if response.status_code != 200:
             url = self.base_url + f"drives?$select=driveType,id,owner"
-            response = requests.get(url, headers=headers)
+            response = self._request('GET', url, headers=headers)
         if response.status_code == 200:
             json_response = json.loads(response.text)['value']
         else:
@@ -279,7 +350,7 @@ class ExcelOnlineService:
             url = self.base_url + f"me/drive/items/{folder_id}/search(q='.xlsx')" #?select=name,id,webUrl
             url_shared = self.base_url + "me/drive/sharedWithMe/"
             
-        response = requests.get(url, headers=headers)
+        response = self._request('GET', url, headers=headers)
         if response.status_code != 200:
             print("Graph error:", response.status_code, response.text)
             return [] 
@@ -302,7 +373,7 @@ class ExcelOnlineService:
             # clean_data.append(xlsx)
         
         if url_shared:
-            response_shared = requests.get(url_shared, headers=headers)
+            response_shared = self._request('GET', url_shared, headers=headers)
             json_response_shared = json.loads(response_shared.text)
             for file in json_response_shared['value']:
                 if '.xlsx' in file['name']:
@@ -337,7 +408,7 @@ class ExcelOnlineService:
             url = self.base_url + f"/drives/{drive_id}/items/{workbook_id}/workbook/worksheets"
         else:
             url = self.base_url + f"/me/drive/items/{workbook_id}/workbook/worksheets"
-        response = requests.get(url, headers=headers)
+        response = self._request('GET', url, headers=headers)
         json_response = json.loads(response.text)
         sheets = []
         for sheet in json_response['value']:
@@ -379,7 +450,7 @@ class ExcelOnlineService:
         else:
             url = self.base_url + f"/me/drive/items/root/{filename}:/content"
             
-        response = requests.put(url, data=fileHandle, headers=headers)
+        response = self._request('PUT', url, data=fileHandle, headers=headers)
         json_response = json.loads(response.text)
 
         return json_response['id']
@@ -395,7 +466,7 @@ class ExcelOnlineService:
             url = self.base_url + f"/drives/{drive_id}/items/{id}/workbook/createSession"
         else:
             url = self.base_url + f"/me/drive/items/{id}/workbook/createSession"
-        response = requests.post(url, json=session_params, headers=headers)
+        response = self._request('POST', url, json=session_params, headers=headers)
         json_response = json.loads(response.text)
         print(json_response)
         return json_response['id']
@@ -410,7 +481,7 @@ class ExcelOnlineService:
         else:
             url = self.base_url + f"/me/drive/items/{id}/workbook/closeSession"
         
-        response = requests.post(url, headers=headers)
+        response = self._request('POST', url, headers=headers)
 
         return response
 
@@ -440,7 +511,7 @@ class ExcelOnlineService:
         else:
             url = self.base_url + f"/me/drive/items/{workbook_id}/workbook/worksheets/"
             
-        response = requests.post(url, json=data, headers=headers)
+        response = self._request('POST', url, json=data, headers=headers)
         json_response = json.loads(response.text)
         return json_response['name']
 
@@ -468,7 +539,7 @@ class ExcelOnlineService:
         else:
             url = self.base_url + f"/me/drive/items/{workbook_id}/workbook/worksheets/{sheet_name}/range(address='{range_cell}')"
             
-        response = requests.get(url, headers=headers)
+        response = self._request('GET', url, headers=headers)
         json_response = json.loads(response.text)
         return json_response['values']
 
@@ -508,7 +579,7 @@ class ExcelOnlineService:
         else:
             url = self.base_url + f"me/drive/items/{workbook_id}/workbook/worksheets/{sheet_name}/range(address='{range_cell}')"
         
-        response = requests.patch(url, json=data, headers=headers)
+        response = self._request('PATCH', url, json=data, headers=headers)
         json_response = json.loads(response.text)
         
         # It checks that the modification was done.
@@ -550,7 +621,7 @@ class ExcelOnlineService:
         else:
             url = self.base_url + f"me/drive/items/{workbook_id}/workbook/worksheets/{sheet_name}/range(address='{range_cell}')"
         
-        response = requests.patch(url, json=data, headers=headers)
+        response = self._request('PATCH', url, json=data, headers=headers)
         json_response = json.loads(response.text)
         
         return json_response
@@ -568,7 +639,7 @@ class ExcelOnlineService:
             else:
                 url = f'https://graph.microsoft.com/v1.0/me/drive/items/{workbook_id}/workbook/worksheets/{sheet_name}/usedRange'
 
-            response = requests.get(url, headers=headers)
+            response = self._request('GET', url, headers=headers)
             response.raise_for_status()
 
             data = response.json()

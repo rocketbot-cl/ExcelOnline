@@ -45,6 +45,7 @@ Obtener código de acceso para generar las credenciales de la API
 |id_cliente|ID de Cliente de la API|cliente_id|
 |valor_secreto_cliente|Valor del Secreto del Cliente de la API|valor_secreto_cliente|
 |tenant|Tenant ID de la API|common|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Establecer credenciales
   
@@ -53,6 +54,7 @@ Establece las credenciales para tener disponible la API
 | --- | --- | --- |
 |code|Código de autorización|code|
 |Variable a asignar|Variable a asignar. Si la conexion es exitosa retorna True, caso contraria sera False|variable|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Obtener discos
   
@@ -60,6 +62,7 @@ Devuelve una lista de unidades a las que la cuenta tiene acceso
 |Parámetros|Descripción|ejemplo|
 | --- | --- | --- |
 |Variable a asignar|Variable a asignar. Retorna la lista de archivos|drives|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Obtener archivos XLSX
   
@@ -69,6 +72,7 @@ Devuelve una lista con todos los archivos XLSX en la raiz del disco y los compar
 |ID de Disco Compartido (Opcional)||097JB2CA2559D776|
 |ID de Carpeta (Opcional)|||
 |Variable a asignar|Variable a asignar. Retorna la lista de archivos|lista_archivos|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Obtener hojas de trabajo
   
@@ -78,6 +82,7 @@ Obtiene hojas de trabajo de un archivo de excel
 |ID de Disco Compartido (Opcional)||097JB2CA2559D776|
 |ID del Libro|ID del Libro|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Variable a asignar|Variable a asignar. Retorna la lista de hojas del libro|lista_hojas|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Crear libro
   
@@ -87,6 +92,7 @@ Crear un nuevo libro en la ubicación por defecto
 |ID de Disco Compartido (Opcional)||097JB2CA2559D776|
 |Nombre del libro|Nombre del libro|Libro Nuevo|
 |Variable a asignar|Variable a asignar. Retorna ID del nuevo libro|id_nuevoLibro|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Añadir nueva hoja
   
@@ -97,6 +103,7 @@ Añadir una nueva hoja al libro
 |ID del Libro|ID del libro|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Nombre de la hoja|Nombre de la hoja|Sheet1|
 |Variable a asignar|Variable a asignar. Retorna el nombre de la nueva hoja|nombre_nuevaHoja|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Obtener celda
   
@@ -108,6 +115,7 @@ Obtener valor de celda o rango
 |Nombre de la hoja|Nombre de la hoja|Sheet1|
 |Celda o rango|Celda o rango A1B2|Cell or Range|
 |Variable a asignar|Variable a asignar. Retorna el valor de la celda o rango|valor_celda|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Escribir/cambiar celda
   
@@ -120,6 +128,7 @@ Escribir/cambiar el valor de una celda o rango
 |Celda o rango|Celda o rango donde se escribira A1B2|Cell or Range|
 |Valor celda o rango|Valor de la celda o rango [[1,2],[1,2]]|Value or list of values|
 |Variable a asignar|Variable a asignar. Retorna True si el cambio fue exitoso, caso contraria sera False|nuevo_valor_celda|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Escribir formula
   
@@ -132,6 +141,7 @@ Escribir una fórmula en una celda o rango
 |Celda o rango|Celda o rango donde se escribira A1B2|Cell or Range|
 |Formula|Formula en formato Excel|=sum(2,2)|
 |Variable a asignar|Variable a asignar. Retorna True si el cambio fue exitoso, caso contraria sera False|nuevo_valor_celda|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### Contar filas
   
@@ -142,6 +152,7 @@ Devuelve el número de filas del archivo Excel.
 |ID del Libro|ID del libro|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Nombre de la hoja|Nombre de la hoja|Sheet1|
 |Variable a asignar|Variable a asignar.|rows|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### (OBSOLETO) Establecer credenciales
   
@@ -154,3 +165,4 @@ Establece las credenciales para tener disponible la API
 |code|Código de autorización|code|
 |tenant|Tenant de la API|tenant|
 |conexion|Variable donde guardaremos nuestro resultado. Si la conexion es exitosa retornara True, caso contraria sera False|connection|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|

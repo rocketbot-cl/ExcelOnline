@@ -46,6 +46,7 @@ Get access code to create the credentials for the API
 |client_id|Client ID from the API|cliente_id|
 |client_secret_value|Client Secret Value from the API|valor_secreto_cliente|
 |tenant|API Tenant ID|common|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Set credentials
   
@@ -54,6 +55,7 @@ Set credentials to make available the API
 | --- | --- | --- |
 |code|Authorization code|code|
 |Variable to assign|Variable to assign. If the connection is successful, it will return True, otherwise it will return False|variable|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Get drives
   
@@ -61,6 +63,7 @@ Returns a list of drives to which the account has access to
 |Parameters|Description|example|
 | --- | --- | --- |
 |Variable to assign|Variable to assign. Returns the list of files|drives|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Get XLSX files
   
@@ -70,6 +73,7 @@ Returns a list of all the XLSX files in the root of the disk and those shared wi
 |Shared Drive ID (Optional)||097JB2CA2559D776|
 |Folder ID (Optional)|||
 |Variable to assign|Variable to assign. Returns the list of files|lista_archivos|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Get worksheets
   
@@ -79,6 +83,7 @@ Get worksheets from an excel file
 |Shared Drive ID (Optional)||097JB2CA2559D776|
 |Workbook ID|Workbook ID|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Variable to assign|Variable to assign. Returns the list of worksheets of the workbook|lista_hojas|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Create workbook
   
@@ -88,6 +93,7 @@ Create a new workbook in the default location
 |Shared Drive ID (Optional)||097JB2CA2559D776|
 |Workbook name|Workbook name|Libro Nuevo|
 |Variable to assign|Variable to assign. Returns the ID of the new workbook|id_nuevoLibro|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Add new worksheet
   
@@ -98,6 +104,7 @@ Add a new worksheet to the workbook
 |Workbook ID|Workbook ID|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Worksheet name|Worksheet name|Sheet1|
 |Variable to assign|Variable to assign. Returns the name of the new sheet|nombre_nuevaHoja|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Get cell
   
@@ -109,6 +116,7 @@ Get a cell or range values
 |Worksheet name|Worksheet name|Sheet1|
 |Cell or range|Cell or range A1B2|Cell or Range|
 |Variable to assign|Variable to assign. Returns cell or range value/es|valor_celda|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Write/change cell
   
@@ -121,6 +129,7 @@ Write/change a cell or range value
 |Cell or range|Cell or range where it will be written A1B2|Cell or Range|
 |Value cell or range|Value of the cell or range [[1,2],[1,2]]|Value or list of values|
 |Variable to assign|Variable to assign. Returns True if the change was successful, otherwise it will be False|nuevo_valor_celda|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Write formula
   
@@ -133,6 +142,7 @@ Write a formula into a cell or range
 |Cell or range|Cell or range where it will be written A1B2|Cell or Range|
 |Formula|Excel format Formula|=sum(2,2)|
 |Variable to assign|Variable to assign. Returns True if the change was successful, otherwise it will be False|nuevo_valor_celda|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Count rows
   
@@ -143,6 +153,7 @@ Returns the number of rows in an Excel workbook.
 |Workbook ID|Workbook ID|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Worksheet name|Worksheet name|Sheet1|
 |Variable to assign|Variable to assign.|rows|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### (DEPRECATED) Set credentials
   
@@ -155,3 +166,4 @@ Set credentials to make available the API
 |code|Authorization code|code|
 |tenant|Tenant of the API|tenant|
 |connection|Variable where we will store our result. If the connection is successful, it will return True, otherwise it will return False|connection|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|

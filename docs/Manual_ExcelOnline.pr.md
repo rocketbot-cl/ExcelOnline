@@ -44,6 +44,7 @@ Obtenha o código de acesso para gerar credenciais de API
 |client_id|Client ID da API|cliente_id|
 |valor_segredo_cliente|Valor secreto do cliente da API|valor_secreto_cliente|
 |tenant|Tenant ID da API|common|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Definir credenciais
   
@@ -52,6 +53,7 @@ Defina as credenciais para ter a API disponível
 | --- | --- | --- |
 |code|Código de autorização|code|
 |Variável a atribuir|Variável a atribuir. Se a conexão for bem sucedida retorna True, caso contrário será False|variable|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Obter drives
   
@@ -59,6 +61,7 @@ Retorna uma lista de unidades às quais a conta tem acesso
 |Parâmetros|Descrição|exemplo|
 | --- | --- | --- |
 |Variável a atribuir|Variável a atribuir. Retorna a lista de arquivos|drives|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Obter arquivos XLSX
   
@@ -68,6 +71,7 @@ Retorna uma lista de todos os arquivos XLSX na raiz do disco e aqueles compartil
 |ID do disco compartilhado (Opcional)||097JB2CA2559D776|
 |ID da Pasta (Opcional)|||
 |Variável a atribuir|Variável a atribuir. Retorna a lista de arquivos|lista_archivos|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Obter planilhas
   
@@ -76,7 +80,8 @@ Obter planilhas de um arquivo do Excel
 | --- | --- | --- |
 |ID do disco compartilhado (Opcional)||097JB2CA2559D776|
 |ID do livro|ID do livro|FB60B3125CDC0C03!238 (20 digits ID Code)|
-|Variável a atribuir|Variable a asignar. Retorna la lista de hojas del libro|lista_hojas|
+|Variável a atribuir|Variável para armazenar o resultado. Retorna a lista de planilhas da pasta de trabalho.|lista_hojas|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Criar livro
   
@@ -85,7 +90,8 @@ Criar um novo livro no local padrão
 | --- | --- | --- |
 |ID do disco compartilhado (Opcional)||097JB2CA2559D776|
 |Nome do livro|Nome do livro|Libro Nuevo|
-|Variable a asignar|Variável a atribuir. ID de retorno do novo livro|id_nuevoLibro|
+|Variável para armazenar o resultado.|Variável a atribuir. ID de retorno do novo livro|id_nuevoLibro|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Adicionar nova planilha
   
@@ -96,6 +102,7 @@ Adicionar uma nova folha ao livro
 |ID do livro|ID do livro|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Nome da planilha|Nome da planilha|Sheet1|
 |Variável a atribuir|Variável a atribuir. Retorna o nome da nova planilha|nombre_nuevaHoja|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Obter célula
   
@@ -107,6 +114,7 @@ Obter valor da célula ou intervalo
 |Nome da planilha|Nome da planilha|Sheet1|
 |Célula ou intervalo|Célula ou intervalo A1B2|Cell or Range|
 |Variável a atribuir|Variável a atribuir. Retorna o valor da célula ou intervalo|valor_celda|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Gravar/alterar célula
   
@@ -119,6 +127,7 @@ Digite/altere o valor de uma célula ou intervalo
 |Célula ou intervalo|Célula ou intervalo onde será escrito A1B2|Cell or Range|
 |Valor ou intervalo da célula|Valor ou intervalo da célula [[1,2],[1,2]]|Value or list of values|
 |Variável a atribuir|Variável a atribuir. Retorna True se a alteração foi bem sucedida, caso contrário será False|nuevo_valor_celda|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Escrever fórmula
   
@@ -131,6 +140,7 @@ Escrever uma fórmula em uma célula ou intervalo
 |Célula ou intervalo|Célula ou intervalo onde será escrito A1B2|Cell or Range|
 |Fórmula|Fórmula em formato Excel|=sum(2,2)|
 |Variável a atribuir|Variável a atribuir. Retorna True se a alteração foi bem sucedida, caso contrário será False|nuevo_valor_celda|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### Contar linhas
   
@@ -141,6 +151,7 @@ Devolve o número de linhas do arquivo Excel.
 |ID do livro|ID do livro|FB60B3125CDC0C03!238 (20 digits ID Code)|
 |Nome da planilha|Nome da planilha|Sheet1|
 |Variável a atribuir|Variável a atribuir.|rows|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|
 
 ### (DESCONTINUADO) Definir credenciais
   
@@ -153,3 +164,4 @@ Defina as credenciais para ter a API disponível
 |code|Código de autorização|code|
 |tenant|Tenant da API|tenant|
 |conexão|Variável onde armazenaremos nosso resultado. Se a conexão for bem sucedida retornará True, caso contrário será False|connection|
+|Timeout opcional (segundos)|Tempo limite opcional para cada solicitacao em segundos. Vazio usa os valores padrao.|segundos|

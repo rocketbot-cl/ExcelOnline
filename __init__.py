@@ -31,8 +31,9 @@ import openpyxl
 import traceback
 base_path = tmp_global_obj["basepath"]
 cur_path = base_path + "modules" + os.sep + "ExcelOnline" + os.sep + "libs" + os.sep
-if cur_path not in sys.path:
-    sys.path.append(cur_path)
+if cur_path in sys.path:
+    sys.path.remove(cur_path)
+sys.path.insert(0, cur_path)
 
 class NoCode(Exception):
     """Raise when no code have been generated for a new connection"""
@@ -40,10 +41,20 @@ class NoCode(Exception):
 
 # Get the module that was called
 module = GetParams("module")
+timeout_opcional = GetParams("timeout_opcional")
 
+global excel_online_service
+
+if "excel_online_service" in globals():
+    excel_online_service.timeout_opcional = timeout_opcional
+
+import importlib
+import ExcelOnlineService as _excel_online_service_module
+
+importlib.reload(_excel_online_service_module)
 from ExcelOnlineService import ExcelOnlineService
 
-global excel_online_service, _client
+global  _client
 
 # Set the paths for the output files
 user_filename = 'user.json'
@@ -63,7 +74,7 @@ if module == "setCredentials":
     res = GetParams("res")
     credentials_filename = 'credentials.json'
     excel_online_service = ExcelOnlineService(client_id=client_id, client_secret=client_secret, tenant=tenant, redirect_uri=redirect_uri,
-                        path_credentials=path_credentials)
+                        path_credentials=path_credentials, timeout_opcional=timeout_opcional)
     try:
         try:
             with open(path_credentials) as json_file:
@@ -101,7 +112,7 @@ if module == "getCode":
         tenant = "common"
     
     excel_online_service = ExcelOnlineService(client_id=client_id, client_secret=client_secret, tenant=tenant, path_user=path_user,
-                    path_credentials=path_credentials)
+                    path_credentials=path_credentials, timeout_opcional=timeout_opcional)
 
     _client = excel_online_service.get_code()
     
@@ -122,7 +133,7 @@ if module == "setCredentials_2":
                 tenant = "common"
                             
             excel_online_service = ExcelOnlineService(client_id=client_data['client_id'], client_secret=client_data['client_secret'], tenant=tenant, path_user=path_user,
-                    path_credentials=path_credentials)
+                    path_credentials=path_credentials, timeout_opcional=timeout_opcional)
                 
             refresh_token = credentials['refresh_token']
             response = excel_online_service.get_old_token(refresh_token)
